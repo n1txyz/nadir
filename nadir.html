@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>НАДИР</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,300;1,600&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080808; --gold:#c8a45a; --gold2:#f0d080; --gold3:#7a5c20;
+  --white:#f5f0e8; --muted:#4a4030; --red:#c0392b;
+  --card:rgba(255,255,255,0.03); --border:rgba(200,164,90,0.18);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif;overflow-x:hidden;cursor:none;}
+
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 20%,#0f3a22 0%,transparent 55%),radial-gradient(ellipse at 80% 80%,#0f2a3a 0%,transparent 55%),#080808;z-index:0;}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:1;opacity:.35;}
+
+#cursor{width:10px;height:10px;background:var(--gold);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:difference;}
+#cursor-ring{width:34px;height:34px;border:1px solid rgba(200,164,90,.4);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .1s ease-out;}
+canvas#ptc{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+section{position:relative;z-index:2;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:18px 40px;display:flex;align-items:center;justify-content:space-between;background:rgba(8,8,8,0);transition:.4s;border-bottom:1px solid transparent;}
+nav.scrolled{background:rgba(8,8,8,.92);border-bottom-color:var(--border);backdrop-filter:blur(12px);}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);letter-spacing:3px;}
+.nav-links{display:flex;gap:28px;}
+.nav-links a{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:rgba(245,240,232,.5);text-decoration:none;transition:.2s;}
+.nav-links a:hover{color:var(--gold);}
+@media(max-width:600px){.nav-links{display:none;}}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.hero-bg-txt{position:absolute;font-family:'Bebas Neue',sans-serif;font-size:clamp(100px,22vw,300px);color:transparent;-webkit-text-stroke:1px rgba(200,164,90,.06);letter-spacing:-4px;user-select:none;pointer-events:none;white-space:nowrap;animation:drift 18s ease-in-out infinite alternate;}
+@keyframes drift{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+.hero-cnt{text-align:center;position:relative;z-index:3;padding:20px;}
+.hero-lbl{font-size:11px;letter-spacing:6px;text-transform:uppercase;color:var(--gold);margin-bottom:20px;opacity:0;animation:fup .8s .3s forwards;}
+.hero-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(70px,17vw,210px);line-height:.9;letter-spacing:-2px;background:linear-gradient(135deg,var(--white) 0%,var(--gold2) 40%,var(--gold) 70%,var(--gold3) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;opacity:0;animation:hrev 1.2s .5s cubic-bezier(.16,1,.3,1) forwards;}
+@keyframes hrev{from{opacity:0;transform:translateY(60px) skewY(3deg)}to{opacity:1;transform:translateY(0) skewY(0)}}
+.hero-tag{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(15px,2.5vw,24px);color:rgba(245,240,232,.45);margin-top:14px;opacity:0;animation:fup .8s 1s forwards;letter-spacing:1px;}
+.hero-line{width:1px;height:70px;background:linear-gradient(to bottom,var(--gold),transparent);margin:44px auto 0;opacity:0;animation:fup .8s 1.3s forwards;}
+.scroll-hint{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);margin-top:14px;opacity:0;animation:fup .8s 1.5s forwards;}
+@keyframes fup{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTION COMMONS */
+.sec-hdr{text-align:center;margin-bottom:56px;}
+.sec-num{font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:4px;color:var(--gold);opacity:.6;margin-bottom:8px;}
+.sec-ttl{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,5vw,58px);font-weight:600;}
+.sec-ttl em{font-style:italic;color:var(--gold);}
+.dvd{display:flex;align-items:center;gap:18px;padding:0 clamp(20px,6vw,80px);margin:50px 0;}
+.dvd-ln{flex:1;height:1px;background:linear-gradient(to right,transparent,var(--gold3),transparent);}
+.dvd-ic{color:var(--gold);font-size:16px;}
+
+/* ABOUT */
+#about{padding:clamp(80px,12vh,140px) clamp(20px,8vw,120px);}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;max-width:1100px;margin:0 auto;}
+.about-num{font-family:'Bebas Neue',sans-serif;font-size:140px;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(200,164,90,.18);margin-bottom:-16px;}
+.about-ttl{font-family:'Cormorant Garamond',serif;font-size:clamp(34px,4.5vw,60px);font-weight:600;line-height:1.1;margin-bottom:22px;}
+.about-ttl em{font-style:italic;color:var(--gold);}
+.about-txt{font-size:15px;line-height:1.9;color:rgba(245,240,232,.58);margin-bottom:14px;}
+.about-q{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:21px;color:var(--gold);border-left:2px solid var(--gold);padding-left:18px;margin-top:28px;line-height:1.5;}
+.traits{display:flex;flex-direction:column;gap:16px;}
+.trait{border:1px solid var(--border);border-radius:14px;padding:22px 26px;background:var(--card);transition:.3s;position:relative;overflow:hidden;}
+.trait::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(200,164,90,.07),transparent);opacity:0;transition:.3s;}
+.trait:hover{border-color:rgba(200,164,90,.4);transform:translateX(6px);}
+.trait:hover::before{opacity:1;}
+.trait-ic{font-size:26px;margin-bottom:8px;}
+.trait-nm{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--gold);margin-bottom:5px;}
+.trait-ds{font-size:13px;color:rgba(245,240,232,.45);line-height:1.6;}
+
+/* VIBES */
+#vibes{padding:clamp(60px,10vh,120px) clamp(20px,8vw,120px);}
+.vibes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:2px;max-width:1100px;margin:0 auto;border-radius:18px;overflow:hidden;}
+.vibe{padding:44px 32px;background:rgba(255,255,255,.025);position:relative;overflow:hidden;transition:.4s;cursor:default;}
+.vibe::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(to right,transparent,var(--gold),transparent);transform:scaleX(0);transition:.4s;}
+.vibe:hover{background:rgba(200,164,90,.07);}
+.vibe:hover::after{transform:scaleX(1);}
+.vibe-em{font-size:40px;margin-bottom:16px;display:block;}
+.vibe-nm{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--white);margin-bottom:9px;}
+.vibe-ds{font-size:13px;color:rgba(245,240,232,.4);line-height:1.7;}
+
+/* TICKER */
+#ticker-sec{padding:50px 0;overflow:hidden;border-top:1px solid rgba(200,164,90,.07);border-bottom:1px solid rgba(200,164,90,.07);}
+.ticker-lbl{text-align:center;font-size:10px;letter-spacing:5px;text-transform:uppercase;color:var(--muted);margin-bottom:28px;}
+.ticker-wrap{overflow:hidden;}
+.ticker{display:flex;gap:50px;white-space:nowrap;animation:tick 28s linear infinite;}
+.ticker:hover{animation-play-state:paused;}
+.t-item{font-family:'Cormorant Garamond',serif;font-size:clamp(17px,2.8vw,24px);font-style:italic;color:rgba(200,164,90,.45);flex-shrink:0;}
+.t-item span{color:var(--gold);}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* FACTS */
+#facts{padding:clamp(60px,10vh,120px) clamp(20px,8vw,120px);}
+.facts-container{max-width:900px;margin:0 auto;}
+.fact-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px 40px;position:relative;overflow:hidden;transition:.3s;cursor:default;}
+.fact-card:hover{border-color:rgba(200,164,90,.4);background:rgba(200,164,90,.05);}
+.fact-cat{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.fact-cat::before{content:'';display:block;width:20px;height:1px;background:var(--gold);}
+.fact-text{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,3vw,30px);font-weight:600;line-height:1.4;margin-bottom:14px;}
+.fact-sub{font-size:13px;color:rgba(245,240,232,.45);line-height:1.7;}
+.fact-nav{display:flex;align-items:center;justify-content:space-between;margin-top:28px;}
+.fact-btn{background:none;border:1px solid var(--border);border-radius:50px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:13px;padding:10px 22px;cursor:pointer;transition:.2s;letter-spacing:1px;}
+.fact-btn:hover{border-color:var(--gold);color:var(--gold);}
+.fact-counter{font-size:12px;color:var(--muted);letter-spacing:2px;}
+.fact-dots{display:flex;gap:6px;margin-top:20px;justify-content:center;}
+.fact-dot{width:6px;height:6px;border-radius:50%;background:var(--muted);transition:.3s;cursor:pointer;}
+.fact-dot.active{background:var(--gold);transform:scale(1.3);}
+.fact-progress{width:100%;height:2px;background:rgba(255,255,255,.05);border-radius:2px;margin-top:20px;overflow:hidden;}
+.fact-bar{height:100%;background:linear-gradient(to right,var(--gold3),var(--gold));border-radius:2px;transition:width .5s ease;}
+
+/* PLAYER */
+#player-sec{padding:clamp(60px,10vh,120px) clamp(20px,8vw,120px);}
+.player-wrap{max-width:780px;margin:0 auto;}
+.playlist{display:flex;flex-direction:column;gap:2px;border-radius:18px;overflow:hidden;margin-bottom:24px;}
+.track{display:flex;align-items:center;gap:16px;padding:16px 22px;background:var(--card);transition:.3s;cursor:pointer;border:1px solid transparent;}
+.track:hover{background:rgba(200,164,90,.07);border-color:var(--border);}
+.track.playing{background:rgba(200,164,90,.1);border-color:rgba(200,164,90,.35);}
+.track-num{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--muted);width:28px;flex-shrink:0;transition:.3s;}
+.track.playing .track-num{color:var(--gold);}
+.track-play-ic{display:none;color:var(--gold);font-size:18px;}
+.track.playing .track-num{display:none;}
+.track.playing .track-play-ic{display:block;}
+.track-info{flex:1;}
+.track-name{font-size:14px;font-weight:500;margin-bottom:3px;transition:.3s;}
+.track.playing .track-name{color:var(--gold);}
+.track-artist{font-size:12px;color:var(--muted);}
+.track-dur{font-size:12px;color:var(--muted);letter-spacing:1px;}
+
+/* Now playing bar */
+.now-playing{background:rgba(200,164,90,.08);border:1px solid rgba(200,164,90,.25);border-radius:16px;padding:20px 24px;display:flex;align-items:center;gap:16px;}
+.np-icon{font-size:28px;flex-shrink:0;}
+.np-info{flex:1;}
+.np-name{font-size:14px;font-weight:600;color:var(--gold);margin-bottom:3px;}
+.np-artist{font-size:12px;color:var(--muted);}
+.np-bars{display:flex;gap:3px;align-items:flex-end;height:20px;}
+.np-bar{width:3px;background:var(--gold);border-radius:2px;animation:ba 0.8s ease-in-out infinite alternate;}
+@keyframes ba{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+#yt-player{position:absolute;width:1px;height:1px;left:-9999px;top:-9999px;}
+
+/* FOOTER */
+#footer{padding:clamp(60px,10vh,100px) clamp(20px,8vw,120px);text-align:center;border-top:1px solid rgba(200,164,90,.07);position:relative;overflow:hidden;}
+.footer-bg-txt{font-family:'Bebas Neue',sans-serif;font-size:clamp(50px,13vw,170px);position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(200,164,90,.04);pointer-events:none;}
+.footer-ttl{font-family:'Cormorant Garamond',serif;font-size:clamp(26px,4.5vw,52px);font-weight:300;font-style:italic;margin-bottom:14px;position:relative;}
+.footer-ttl strong{font-weight:700;color:var(--gold);font-style:normal;}
+.footer-sub{font-size:12px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-bottom:40px;position:relative;}
+.footer-copy{font-size:11px;color:rgba(74,64,48,.7);letter-spacing:2px;text-transform:uppercase;position:relative;}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1);}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+@media(max-width:768px){
+  .about-grid{grid-template-columns:1fr;gap:36px;}
+  .about-num{font-size:90px;}
+}
+</style>
+</head>
+<body>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="ptc"></canvas>
+<div id="yt-player"></div>
+
+<nav id="nav">
+  <div class="nav-logo">НАДИР</div>
+  <div class="nav-links">
+    <a href="#about">О мне</a>
+    <a href="#facts">Факты</a>
+    <a href="#player-sec">Музыка</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-txt">НАДИР</div>
+  <div class="hero-cnt">
+    <div class="hero-lbl">Добро пожаловать в мой мир</div>
+    <div class="hero-name">НАДИР</div>
+    <div class="hero-tag">«Там где начинается ритм — начинаюсь я»</div>
+    <div class="hero-line"></div>
+    <div class="scroll-hint">Прокрути вниз ↓</div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="reveal">
+      <div class="about-num">01</div>
+      <div class="about-ttl">Кто такой <em>Надир?</em></div>
+      <p class="about-txt">Человек который не ждёт приглашения. Где бы ни происходило что-то интересное — он уже там. Классический стиль, острый ум, и энергия которую невозможно игнорировать.</p>
+      <p class="about-txt">Увлечён историей человечества, фонком в наушниках, и видеоиграми. Хочет знать всё — и успевает.</p>
+      <div class="about-q">«Я не догоняю жизнь — я её опережаю»</div>
+    </div>
+    <div class="traits reveal">
+      <div class="trait"><div class="trait-ic">🎮</div><div class="trait-nm">Геймер</div><div class="trait-ds">Видеоигры — не хобби, а способ мышления. Стратегия, рефлексы, характер.</div></div>
+      <div class="trait"><div class="trait-ic">🎵</div><div class="trait-nm">Фонк & Фанк</div><div class="trait-ds">Тяжёлый бас и живой ритм. Музыка которая двигает изнутри.</div></div>
+      <div class="trait"><div class="trait-ic">📚</div><div class="trait-nm">Историк</div><div class="trait-ds">История — это инструкция к настоящему. Надир это знает.</div></div>
+      <div class="trait"><div class="trait-ic">⚡</div><div class="trait-nm">Всегда в теме</div><div class="trait-ds">Подходит к любой компании и сразу в центре. Так было, так будет.</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="dvd reveal"><div class="dvd-ln"></div><div class="dvd-ic">✦</div><div class="dvd-ln"></div></div>
+
+<!-- VIBES -->
+<section id="vibes">
+  <div class="sec-hdr reveal">
+    <div class="sec-num">02 — ВАЙБЫ</div>
+    <div class="sec-ttl">Из чего состоит <em>Надир</em></div>
+  </div>
+  <div class="vibes-grid reveal">
+    <div class="vibe"><span class="vibe-em">🌍</span><div class="vibe-nm">История</div><div class="vibe-ds">Античность, средневековье, революции — всё в голове.</div></div>
+    <div class="vibe"><span class="vibe-em">🕹️</span><div class="vibe-nm">Геймплей</div><div class="vibe-ds">Ночные сессии, эпические моменты, победы которые не забыть.</div></div>
+    <div class="vibe"><span class="vibe-em">👔</span><div class="vibe-nm">Классика</div><div class="vibe-ds">Стиль без лишнего шума. Чистый, выверенный, запоминающийся.</div></div>
+    <div class="vibe"><span class="vibe-em">🔥</span><div class="vibe-nm">Энергия</div><div class="vibe-ds">Заходит — и атмосфера меняется. Не объяснить, просто чувствуется.</div></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<section id="ticker-sec">
+  <div class="ticker-lbl">История вдохновляет</div>
+  <div class="ticker-wrap">
+    <div class="ticker">
+      <span class="t-item">Александр <span>Великий</span></span><span class="t-item">✦</span>
+      <span class="t-item">Римская <span>Империя</span></span><span class="t-item">✦</span>
+      <span class="t-item">Чингисхан</span><span class="t-item">✦</span>
+      <span class="t-item">Наполеон <span>Бонапарт</span></span><span class="t-item">✦</span>
+      <span class="t-item">Османская <span>Империя</span></span><span class="t-item">✦</span>
+      <span class="t-item">Эпоха <span>Возрождения</span></span><span class="t-item">✦</span>
+      <span class="t-item">Александр <span>Великий</span></span><span class="t-item">✦</span>
+      <span class="t-item">Римская <span>Империя</span></span><span class="t-item">✦</span>
+      <span class="t-item">Чингисхан</span><span class="t-item">✦</span>
+      <span class="t-item">Наполеон <span>Бонапарт</span></span><span class="t-item">✦</span>
+      <span class="t-item">Османская <span>Империя</span></span><span class="t-item">✦</span>
+      <span class="t-item">Эпоха <span>Возрождения</span></span><span class="t-item">✦</span>
+    </div>
+  </div>
+</section>
+
+<!-- FACTS -->
+<section id="facts">
+  <div class="sec-hdr reveal">
+    <div class="sec-num">03 — ЗНАЕШЬ ЛИ ТЫ?</div>
+    <div class="sec-ttl">Интересные <em>факты</em></div>
+  </div>
+  <div class="facts-container reveal">
+    <div class="fact-card">
+      <div class="fact-cat" id="fact-cat">История</div>
+      <div class="fact-text" id="fact-text">Загрузка...</div>
+      <div class="fact-sub" id="fact-sub"></div>
+      <div class="fact-progress"><div class="fact-bar" id="fact-bar" style="width:10%"></div></div>
+      <div class="fact-nav">
+        <button class="fact-btn" onclick="prevFact()">← Назад</button>
+        <div class="fact-counter" id="fact-counter">1 / 24</div>
+        <button class="fact-btn" onclick="nextFact()">Далее →</button>
+      </div>
+      <div class="fact-dots" id="fact-dots"></div>
+    </div>
+  </div>
+</section>
+
+<div class="dvd reveal"><div class="dvd-ln"></div><div class="dvd-ic">✦</div><div class="dvd-ln"></div></div>
+
+<!-- PLAYER -->
+<section id="player-sec">
+  <div class="sec-hdr reveal">
+    <div class="sec-num">04 — ПЛЕЙЛИСТ НАДИРА</div>
+    <div class="sec-ttl">Что <em>звучит</em> сейчас</div>
+  </div>
+  <div class="player-wrap reveal">
+    <div class="now-playing" id="now-playing">
+      <div class="np-icon">🎵</div>
+      <div class="np-info">
+        <div class="np-name" id="np-name">Выбери трек</div>
+        <div class="np-artist" id="np-artist">Нажми на песню ниже</div>
+      </div>
+      <div class="np-bars" id="np-bars" style="display:none">
+        <div class="np-bar" style="animation-delay:.0s;height:14px"></div>
+        <div class="np-bar" style="animation-delay:.15s;height:10px"></div>
+        <div class="np-bar" style="animation-delay:.3s;height:18px"></div>
+        <div class="np-bar" style="animation-delay:.1s;height:12px"></div>
+        <div class="np-bar" style="animation-delay:.25s;height:16px"></div>
+      </div>
+    </div>
+    <br>
+    <div class="playlist" id="playlist"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<section id="footer">
+  <div class="footer-bg-txt">НАДИР</div>
+  <div class="reveal">
+    <div class="footer-ttl">Это был <strong>Надир</strong></div>
+    <div class="footer-sub">Классика · История · Музыка · Игры</div>
+    <div class="footer-copy">© Надир — Всегда в теме ✦</div>
+  </div>
+</section>
+
+<script>
+// ── CURSOR ──
+var cx=0,cy=0,rx=0,ry=0;
+document.addEventListener('mousemove',function(e){ cx=e.clientX; cy=e.clientY; document.getElementById('cursor').style.left=cx+'px'; document.getElementById('cursor').style.top=cy+'px'; });
+setInterval(function(){ rx+=(cx-rx)*.1; ry+=(cy-ry)*.1; document.getElementById('cursor-ring').style.left=rx+'px'; document.getElementById('cursor-ring').style.top=ry+'px'; },16);
+
+// ── PARTICLES ──
+(function(){
+  var c=document.getElementById('ptc'),ctx=c.getContext('2d');
+  var W=window.innerWidth,H=window.innerHeight;
+  c.width=W; c.height=H;
+  window.addEventListener('resize',function(){ W=window.innerWidth; H=window.innerHeight; c.width=W; c.height=H; });
+  var pts=[];
+  for(var i=0;i<55;i++) pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1.4+.4,a:Math.random()});
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<pts.length;i++){
+      var p=pts[i]; p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0||p.x>W) p.vx*=-1; if(p.y<0||p.y>H) p.vy*=-1;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle='rgba(200,164,90,'+(p.a*.35)+')'; ctx.fill();
+    }
+    for(var i=0;i<pts.length;i++) for(var j=i+1;j<pts.length;j++){
+      var dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<110){ ctx.beginPath(); ctx.moveTo(pts[i].x,pts[i].y); ctx.lineTo(pts[j].x,pts[j].y); ctx.strokeStyle='rgba(200,164,90,'+(1-d/110)*.07+')'; ctx.lineWidth=.5; ctx.stroke(); }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── NAV SCROLL ──
+window.addEventListener('scroll',function(){ document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60); });
+
+// ── REVEAL ──
+var revEls=document.querySelectorAll('.reveal');
+function chkRev(){ for(var i=0;i<revEls.length;i++){ var r=revEls[i].getBoundingClientRect(); if(r.top<window.innerHeight-60) revEls[i].classList.add('visible'); } }
+window.addEventListener('scroll',chkRev); chkRev();
+
+// ── FACTS ──
+var FACTS = [
+  {cat:'🌍 История',text:'Клеопатра жила ближе по времени к высадке на Луну, чем к строительству пирамид.',sub:'Пирамиды построены ~2560 до н.э., Клеопатра жила ~50 до н.э., полёт на Луну — 1969 н.э.'},
+  {cat:'🌍 История',text:'Викинги достигли Америки за 500 лет до Колумба — около 1000 года н.э.',sub:'Лейф Эрикссон основал поселение Винланд на территории современной Канады.'},
+  {cat:'🌍 История',text:'Римская империя существовала дольше, чем прошло времени с её падения до наших дней.',sub:'Западная Римская империя пала в 476 году. С тех пор прошло ~1550 лет, а сама она просуществовала ~1200.'},
+  {cat:'🌍 История',text:'Чингисхан был настолько продуктивен, что ~0.5% всего человечества сегодня его прямые потомки.',sub:'Это около 40 миллионов человек по всему миру.'},
+  {cat:'🌍 История',text:'Египетские пирамиды были белоснежными — покрытые полированным известняком, они сияли на солнце.',sub:'Белый облицовочный камень был снят арабами в средние века для строительства Каира.'},
+  {cat:'🔬 Наука',text:'Если убрать всё пустое пространство из атомов в теле человека — он уместится в кубик сахара.',sub:'Атом на 99.9999999% состоит из пустоты. Вся «твёрдая» материя — иллюзия.'},
+  {cat:'🔬 Наука',text:'Мозг человека генерирует около 70 000 мыслей в день.',sub:'Большинство из них повторяющиеся — от 80 до 95% схожи с теми, что были вчера.'},
+  {cat:'🔬 Наука',text:'Звук на Марсе звучит тише и медленнее из-за разреженной атмосферы.',sub:'NASA записало первые звуки Марса в 2021 году через марсоход Perseverance.'},
+  {cat:'🔬 Наука',text:'Осьминог имеет три сердца, синюю кровь и девять мозгов.',sub:'Один центральный мозг и по мозгу в каждом щупальце — они действуют полунезависимо.'},
+  {cat:'🔬 Наука',text:'Муравьи никогда не спят в привычном смысле — они берут сотни мини-снов по 1 минуте.',sub:'Это даёт им возможность оставаться активными почти круглосуточно.'},
+  {cat:'🎮 Игры',text:'Первая видеоигра была создана в 1958 году — это была теннисная симуляция на осциллографе.',sub:'«Tennis for Two» создал физик Уильям Хигинботэм для посетителей лаборатории.'},
+  {cat:'🎮 Игры',text:'Minecraft — самая продаваемая игра в истории с более чем 300 миллионами копий.',sub:'Создана одним человеком — Маркусом «Нотчем» Перссоном — в 2009 году.'},
+  {cat:'🎮 Игры',text:'Пасьянс «Косынка» в Windows создавался не для развлечения, а для обучения пользователей мышке.',sub:'В 1990 году большинство людей не знали что такое «перетащить и отпустить».'},
+  {cat:'🎮 Игры',text:'Игровая индустрия сегодня зарабатывает больше, чем кино и музыка вместе взятые.',sub:'В 2023 году игры принесли более $180 миллиардов. Это втрое больше кинобоксофиса.'},
+  {cat:'🎵 Музыка',text:'Фанк-музыка родилась в конце 1960-х благодаря Джеймсу Брауну — «крёстному отцу соула».',sub:'Его хит «Cold Sweat» (1967) считается первой настоящей фанк-записью в истории.'},
+  {cat:'🎵 Музыка',text:'Человеческий слух способен различить более 400 000 звуков по высоте тона.',sub:'Мозг обрабатывает музыку одновременно в десятках зон — больше, чем любой другой стимул.'},
+  {cat:'🎵 Музыка',text:'«Yesterday» группы The Beatles — самая кавер-версированная песня в истории: более 2200 версий.',sub:'Пол Маккартни придумал мелодию во сне и поначалу думал, что она уже существует.'},
+  {cat:'🎵 Музыка',text:'Фонк вырос из мемфисского рэпа 90-х и приобрёл мировую популярность через дрифт-культуру в TikTok.',sub:'Характерный скрип «кауберлл» (cowbell) стал визитной карточкой жанра.'},
+  {cat:'🌌 Космос',text:'На Венере день длиннее года — оборот вокруг оси занимает 243 земных дня.',sub:'А год на Венере — 225 земных дней. При этом она вращается в обратную сторону.'},
+  {cat:'🌌 Космос',text:'В нашей галактике может быть до 400 миллиардов звёзд. И таких галактик — триллионы.',sub:'Наблюдаемая Вселенная содержит ~2 триллиона галактик. Число звёзд несчётно.'},
+  {cat:'💡 Интересное',text:'Мёд не портится. В египетских гробницах находили мёд возрастом 3000 лет — и он был съедобен.',sub:'Низкое содержание воды и перекись водорода делают его естественным консервантом.'},
+  {cat:'💡 Интересное',text:'Бананы слегка радиоактивны — они содержат изотоп калий-40.',sub:'Не опасно. Чтобы получить вредную дозу, нужно съесть около 10 миллионов бананов за раз.'},
+  {cat:'💡 Интересное',text:'Молния бьёт в Землю около 100 раз в секунду — это 8 миллионов ударов в день.',sub:'Самые грозовые места на планете — Венесуэла (озеро Маракайбо) и Центральная Африка.'},
+  {cat:'💡 Интересное',text:'У осьминогов прямоугольные зрачки — для максимального охвата горизонта под водой.',sub:'Это позволяет им видеть почти 360° при этом фокусируясь на нескольких объектах сразу.'},
+];
+
+var curFact=0;
+
+function buildDots(){
+  var cont=document.getElementById('fact-dots');
+  cont.innerHTML='';
+  for(var i=0;i<FACTS.length;i++){
+    var d=document.createElement('div');
+    d.className='fact-dot'+(i===0?' active':'');
+    (function(idx){ d.onclick=function(){ curFact=idx; showFact(); }; })(i);
+    cont.appendChild(d);
+  }
+}
+
+function showFact(){
+  var f=FACTS[curFact];
+  document.getElementById('fact-cat').textContent=f.cat;
+  document.getElementById('fact-text').textContent=f.text;
+  document.getElementById('fact-sub').textContent=f.sub;
+  document.getElementById('fact-counter').textContent=(curFact+1)+' / '+FACTS.length;
+  document.getElementById('fact-bar').style.width=((curFact+1)/FACTS.length*100)+'%';
+  var dots=document.querySelectorAll('.fact-dot');
+  for(var i=0;i<dots.length;i++) dots[i].classList.toggle('active',i===curFact);
+}
+
+function nextFact(){ curFact=(curFact+1)%FACTS.length; showFact(); }
+function prevFact(){ curFact=(curFact-1+FACTS.length)%FACTS.length; showFact(); }
+
+buildDots(); showFact();
+setInterval(nextFact, 12000);
+
+// ── PLAYER ──
+var TRACKS = [
+  {id:'74Ti4SUp6so', name:'Death Trial',        artist:'ICHIRO',              emoji:'💀'},
+  {id:'6o9jZwviQHw', name:'Transgender',         artist:'Pearl White',         emoji:'🌀'},
+  {id:'ZDfMWEDLotI', name:'To Gucci Forema',     artist:'Giorgos Mazonakis',   emoji:'👑'},
+  {id:'UlFyOsvmFxA', name:'Guitar Meditations I',artist:'Vraell',              emoji:'🎸'},
+  {id:'_WCD3Z9UmJ4', name:'Superhero',           artist:'Metro Boomin & Future',emoji:'🦸'},
+  {id:'O4yTs6AbrYw', name:'Zachem',              artist:'6YNTHMANE',           emoji:'🔥'},
+  {id:'VNCxuVZDu64', name:'Lipstick',            artist:'Burnedsam',           emoji:'💋'},
+  {id:'jkddgR2NJzk', name:'Ana Al Ghaltan',      artist:'Chater Abdelkader',   emoji:'🎶'},
+];
+
+var curTrack=-1, ytPlayer=null, ytReady=false, pendingPlay=-1;
+
+// Load YouTube IFrame API
+var tag=document.createElement('script');
+tag.src='https://www.youtube.com/iframe_api';
+document.head.appendChild(tag);
+
+function onYouTubeIframeAPIReady(){
+  ytReady=false;
+  ytPlayer=new YT.Player('yt-player',{
+    height:'1',width:'1',
+    playerVars:{autoplay:0,controls:0},
+    events:{
+      onReady:function(){ ytReady=true; if(pendingPlay!==-1){ doPlay(pendingPlay); pendingPlay=-1; } },
+      onStateChange:function(e){ if(e.data===YT.PlayerState.ENDED){ var next=(curTrack+1)%TRACKS.length; playTrack(next); } }
+    }
+  });
+}
+
+function buildPlaylist(){
+  var cont=document.getElementById('playlist');
+  cont.innerHTML='';
+  for(var i=0;i<TRACKS.length;i++){
+    var t=TRACKS[i];
+    var div=document.createElement('div');
+    div.className='track';
+    div.id='track-'+i;
+    div.innerHTML='<div class="track-num" id="tnum-'+i+'">'+(i+1)+'</div>'+
+      '<div class="track-play-ic" id="tpic-'+i+'">▶</div>'+
+      '<div class="track-info"><div class="track-name">'+t.emoji+' '+t.name+'</div><div class="track-artist">'+t.artist+'</div></div>';
+    (function(idx){ div.onclick=function(){ playTrack(idx); }; })(i);
+    cont.appendChild(div);
+  }
+}
+
+function playTrack(idx){
+  // remove old playing class
+  if(curTrack!==-1){
+    var old=document.getElementById('track-'+curTrack);
+    if(old){ old.classList.remove('playing'); }
+  }
+  curTrack=idx;
+  var t=TRACKS[idx];
+  document.getElementById('np-name').textContent=t.name;
+  document.getElementById('np-artist').textContent=t.artist;
+  document.getElementById('np-bars').style.display='flex';
+  var tr=document.getElementById('track-'+idx);
+  if(tr) tr.classList.add('playing');
+
+  if(ytReady){ doPlay(idx); }
+  else{ pendingPlay=idx; }
+}
+
+function doPlay(idx){
+  ytPlayer.loadVideoById(TRACKS[idx].id);
+  ytPlayer.playVideo();
+}
+
+buildPlaylist();
+</script>
+</body>
+</html>
